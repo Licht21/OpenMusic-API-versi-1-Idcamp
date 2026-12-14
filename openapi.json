@@ -1,0 +1,639 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OpenMusic API",
+    "version": "1.0.0",
+    "description": "REST API for managing music albums and songs."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server. Configure HOST and PORT in the environment."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Albums",
+      "description": "Create and manage music albums."
+    },
+    {
+      "name": "Songs",
+      "description": "Create, search, and manage songs."
+    }
+  ],
+  "paths": {
+    "/albums": {
+      "post": {
+        "tags": ["Albums"],
+        "summary": "Create an album",
+        "operationId": "createAlbum",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlbumInput"
+              },
+              "example": {
+                "name": "Open Album",
+                "year": 2026
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Album created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAlbumResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/albums/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ResourceId"
+        }
+      ],
+      "get": {
+        "tags": ["Albums"],
+        "summary": "Get an album and its songs",
+        "operationId": "getAlbumById",
+        "responses": {
+          "200": {
+            "description": "Album retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAlbumResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Albums"],
+        "summary": "Update an album",
+        "operationId": "updateAlbum",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlbumInput"
+              },
+              "example": {
+                "name": "Updated Album",
+                "year": 2026
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Album updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Albums"],
+        "summary": "Delete an album",
+        "operationId": "deleteAlbum",
+        "responses": {
+          "200": {
+            "description": "Album deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/songs": {
+      "get": {
+        "tags": ["Songs"],
+        "summary": "Get songs",
+        "description": "Returns songs with their IDs, titles, and performers. Filters may be used separately or together; matching is case-insensitive and partial.",
+        "operationId": "getSongs",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "description": "Filter by a substring of the song title.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "open"
+          },
+          {
+            "name": "performer",
+            "in": "query",
+            "required": false,
+            "description": "Filter by a substring of the performer name.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "artist"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Songs retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSongsResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Songs"],
+        "summary": "Create a song",
+        "operationId": "createSong",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SongInput"
+              },
+              "example": {
+                "title": "Open Song",
+                "year": 2026,
+                "genre": "Rock",
+                "performer": "Open Artist",
+                "duration": 240,
+                "albumId": "album-example"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Song created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSongResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/songs/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ResourceId"
+        }
+      ],
+      "get": {
+        "tags": ["Songs"],
+        "summary": "Get a song by ID",
+        "operationId": "getSongById",
+        "responses": {
+          "200": {
+            "description": "Song retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSongResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Songs"],
+        "summary": "Update a song",
+        "operationId": "updateSong",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SongInput"
+              },
+              "example": {
+                "title": "Updated Song",
+                "year": 2026,
+                "genre": "Rock",
+                "performer": "Open Artist",
+                "duration": 240,
+                "albumId": "album-example"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Song updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Songs"],
+        "summary": "Delete a song",
+        "operationId": "deleteSong",
+        "responses": {
+          "200": {
+            "description": "Song deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ResourceId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Album or song ID.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "song-abc123"
+      }
+    },
+    "schemas": {
+      "AlbumInput": {
+        "type": "object",
+        "required": ["name", "year"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Open Album"
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          }
+        }
+      },
+      "SongInput": {
+        "type": "object",
+        "required": ["title", "year", "genre", "performer"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Open Song"
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "genre": {
+            "type": "string",
+            "example": "Rock"
+          },
+          "performer": {
+            "type": "string",
+            "example": "Open Artist"
+          },
+          "duration": {
+            "type": "number",
+            "nullable": true,
+            "description": "Song duration in seconds."
+          },
+          "albumId": {
+            "type": "string",
+            "nullable": true,
+            "description": "ID of the associated album."
+          }
+        }
+      },
+      "Album": {
+        "type": "object",
+        "required": ["id", "name", "year"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "album-abc123"
+          },
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          }
+        }
+      },
+      "SongSummary": {
+        "type": "object",
+        "required": ["id", "title", "performer"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "performer": {
+            "type": "string"
+          }
+        }
+      },
+      "Song": {
+        "type": "object",
+        "required": ["id", "title", "year", "performer", "genre"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "performer": {
+            "type": "string"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "integer",
+            "nullable": true
+          },
+          "album_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Associated album ID as returned by the database."
+          }
+        }
+      },
+      "AlbumWithSongs": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Album"
+          },
+          {
+            "type": "object",
+            "required": ["songs"],
+            "properties": {
+              "songs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Song"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CreateAlbumResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["albumId"],
+            "properties": {
+              "albumId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "CreateSongResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["songId"],
+            "properties": {
+              "songId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "GetAlbumResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["album"],
+            "properties": {
+              "album": {
+                "$ref": "#/components/schemas/AlbumWithSongs"
+              }
+            }
+          }
+        }
+      },
+      "GetSongsResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["songs"],
+            "properties": {
+              "songs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SongSummary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "GetSongResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["song"],
+            "properties": {
+              "song": {
+                "$ref": "#/components/schemas/Song"
+              }
+            }
+          }
+        }
+      },
+      "MessageResponse": {
+        "type": "object",
+        "required": ["status", "message"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["status", "message"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["fail", "error"]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "ClientError": {
+        "description": "Invalid request payload or other client error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The requested album or song does not exist.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Unexpected server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  }
+}
